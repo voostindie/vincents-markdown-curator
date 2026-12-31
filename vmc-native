@@ -1,0 +1,19 @@
+#!/bin/sh
+#
+# Runs the `vmc` application as a daemon, compiled from the latest code to a native executable.
+# See the `vmc` script for the JVM version.
+
+cd "$(dirname "$0")" || exit
+if [ ! -x "$GRAALVM_HOME/bin/native-image" ]; then
+    echo "GRAALVM_HOME must point to a GraalVM 25+ installation" >&2
+    exit 1
+fi
+
+echo "Compiling and installing markdown-curator..."
+mvn -f ../markdown-curator/pom.xml -q -B clean install -DskipTests || exit
+
+echo "Compiling and packaging vmc as a native executable..."
+mvn -q -B -Pnative clean package || exit
+
+echo "Executing vmc..."
+exec target/vmc "$@"
