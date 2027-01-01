@@ -6,7 +6,7 @@ import dagger.multibindings.IntoSet;
 import jakarta.inject.Named;
 import nl.ulso.curator.CuratorModule;
 import nl.ulso.curator.query.Query;
-import nl.ulso.vmc.personal.gaming.GamingModule;
+import nl.ulso.vmc.personal.gaming.GamingExtensionModule;
 import nl.ulso.vmc.personal.reading.ReadingModule;
 import nl.ulso.vmc.personal.writing.WritingModule;
 
@@ -20,7 +20,7 @@ import static nl.ulso.curator.VaultPaths.pathInUserHome;
     CuratorModule.class,
     WritingModule.class,
     ReadingModule.class,
-    GamingModule.class
+    GamingExtensionModule.class
 })
 abstract class PersonalNotesCuratorModule
 {

@@ -1,23 +1,24 @@
 package nl.ulso.vmc.personal.gaming;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.EntityTransformer;
+import nl.ulso.curator.extension.ExtensionScope;
 import nl.ulso.curator.vault.*;
 
 import java.util.Optional;
 
 import static java.lang.Integer.parseInt;
 
-@Singleton
+@ExtensionScope
 final class GameProducer
     extends EntityTransformer<Document, Game>
 {
-    private static final String GAMES_FOLDER = "Games";
+    private final GamingSettings settings;
 
     @Inject
-    GameProducer()
+    GameProducer(GamingSettings settings)
     {
+        this.settings = settings;
     }
 
     @Override
@@ -37,9 +38,9 @@ final class GameProducer
     {
         if (!document.folder().isRoot()
             && document.folder().parent().isRoot()
-            && document.folder().name().contentEquals(GAMES_FOLDER))
+            && document.folder().name().contentEquals(settings.gamesFolder()))
         {
-            var parser = new GameParser();
+            var parser = new GameParser(settings.ratingSection());
             document.accept(parser);
             return Optional.of(parser.game);
 
@@ -50,9 +51,15 @@ final class GameProducer
     private static final class GameParser
         extends BreadthFirstVaultVisitor
     {
+        private final String ratingSection;
         private String cover;
         private Integer rating;
         private Game game;
+
+        private GameParser(String ratingSection)
+        {
+            this.ratingSection = ratingSection;
+        }
 
         @Override
         public void visit(Document document)
@@ -73,7 +80,7 @@ final class GameProducer
                     {
                         return;
                     }
-                    if (section.title().startsWith("Rating"))
+                    if (section.title().startsWith(ratingSection))
                     {
                         extractRating(textBlock);
                     }

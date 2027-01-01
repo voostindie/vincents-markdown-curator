@@ -18,6 +18,9 @@ extensions:
     exclude:
       - 🤖 Routine
       - 👨🏻‍💻 Various
+  gaming:
+    games-folder: Games
+    rating-section: Rating
 ```
 
 Extensions loaded by the curator for this vault. Use the `configuration` query to see their status:

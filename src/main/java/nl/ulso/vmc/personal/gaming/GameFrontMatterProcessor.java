@@ -1,8 +1,8 @@
 package nl.ulso.vmc.personal.gaming;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.EntityFrontMatterProducer;
+import nl.ulso.curator.extension.ExtensionScope;
 import nl.ulso.curator.main.FrontMatterCollector;
 import nl.ulso.curator.vault.Document;
 import nl.ulso.dictionary.MutableDictionary;
@@ -13,7 +13,7 @@ import nl.ulso.dictionary.MutableDictionary;
 ///
 /// (There's no need to process [Game] deletions; any custom front matter in memory is cleaned up
 /// automatically when the underlying document is deleted.)
-@Singleton
+@ExtensionScope
 final class GameFrontMatterProcessor
     extends EntityFrontMatterProducer<Game>
 {
