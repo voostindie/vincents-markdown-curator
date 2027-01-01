@@ -1,5 +1,7 @@
 package nl.ulso.vmc.directory;
 
+import com.google.common.jimfs.Configuration;
+import com.google.common.jimfs.Jimfs;
 import dagger.Component;
 import dagger.Module;
 import dagger.Provides;
@@ -13,47 +15,40 @@ import nl.ulso.curator.addon.journal.JournalExtensionModule;
 import nl.ulso.curator.addon.project.ProjectExtensionModule;
 import nl.ulso.curator.addon.projectjournal.ProjectJournalExtensionModule;
 import nl.ulso.vmc.bilateral.BilateralMeetingExtensionModule;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.WatchService;
 
 import static nl.ulso.curator.CuratorModule.CONFIGURATION_DOCUMENT_KEY;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Runs a complete curator on a temporary vault, with the directory - and others - loaded as
+/// Runs a complete curator on an in-memory vault, with the directory - and others - loaded as
 /// extensions.
 class DirectoryExtensionTest
 {
     private static final String QUERY = "<!--query:%s-->\n<!--/query-->\n";
 
-    @TempDir
-    static Path vaultPath;
+    private static Path vaultPath;
 
     @BeforeEach
-    void cleanVault()
+    void createVault()
         throws IOException
     {
-        try (var paths = Files.list(vaultPath))
-        {
-            for (var path : paths.toList())
-            {
-                if (Files.isDirectory(path))
-                {
-                    try (var children = Files.list(path))
-                    {
-                        for (var child : children.toList())
-                        {
-                            Files.delete(child);
-                        }
-                    }
-                }
-                Files.delete(path);
-            }
-        }
+        vaultPath = Jimfs.newFileSystem(Configuration.unix()).getPath("/vault");
+        Files.createDirectory(vaultPath);
+    }
+
+    @AfterEach
+    void closeFileSystem()
+        throws IOException
+    {
+        vaultPath.getFileSystem().close();
     }
 
     @Test
@@ -138,6 +133,19 @@ class DirectoryExtensionTest
         static Path provideVaultPath()
         {
             return vaultPath;
+        }
+
+        @Provides
+        static WatchService provideWatchService(Path vaultPath)
+        {
+            try
+            {
+                return vaultPath.getFileSystem().newWatchService();
+            }
+            catch (IOException e)
+            {
+                throw new UncheckedIOException("Cannot create watch service", e);
+            }
         }
 
         @Provides
