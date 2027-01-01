@@ -21,6 +21,12 @@ extensions:
   gaming:
     games-folder: Games
     rating-section: Rating
+  reading:
+    books-folder: Books
+    authors-folder: Authors
+    authors-section: Author
+    rating-section: Rating
+    sessions-section: Reading
 ```
 
 Extensions loaded by the curator for this vault. Use the `configuration` query to see their status:

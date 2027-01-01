@@ -1,8 +1,8 @@
 package nl.ulso.vmc.personal.reading;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.EntityFrontMatterProducer;
+import nl.ulso.curator.extension.ExtensionScope;
 import nl.ulso.curator.main.FrontMatterCollector;
 import nl.ulso.curator.vault.Document;
 import nl.ulso.dictionary.MutableDictionary;
@@ -10,7 +10,7 @@ import nl.ulso.dictionary.MutableDictionary;
 import java.util.Set;
 
 /// Produces custom front matter for [Book]s.
-@Singleton
+@ExtensionScope
 final class BookFrontMatterProcessor
     extends EntityFrontMatterProducer<Book>
 {

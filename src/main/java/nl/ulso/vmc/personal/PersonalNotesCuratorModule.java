@@ -7,7 +7,7 @@ import jakarta.inject.Named;
 import nl.ulso.curator.CuratorModule;
 import nl.ulso.curator.query.Query;
 import nl.ulso.vmc.personal.gaming.GamingExtensionModule;
-import nl.ulso.vmc.personal.reading.ReadingModule;
+import nl.ulso.vmc.personal.reading.ReadingExtensionModule;
 import nl.ulso.vmc.personal.writing.WritingModule;
 
 import java.nio.file.Path;
@@ -19,7 +19,7 @@ import static nl.ulso.curator.VaultPaths.pathInUserHome;
 @Module(includes = {
     CuratorModule.class,
     WritingModule.class,
-    ReadingModule.class,
+    ReadingExtensionModule.class,
     GamingExtensionModule.class
 })
 abstract class PersonalNotesCuratorModule

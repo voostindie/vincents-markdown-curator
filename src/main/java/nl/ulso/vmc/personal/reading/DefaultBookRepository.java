@@ -1,13 +1,13 @@
 package nl.ulso.vmc.personal.reading;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.MapBasedEntityRepository;
+import nl.ulso.curator.extension.ExtensionScope;
 
 import java.util.Collection;
 import java.util.stream.Stream;
 
-@Singleton
+@ExtensionScope
 final class DefaultBookRepository
     extends MapBasedEntityRepository<String, Book>
     implements BookRepository

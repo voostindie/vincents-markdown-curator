@@ -1,15 +1,15 @@
 package nl.ulso.vmc.personal.reading;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.ChangeCollector;
 import nl.ulso.curator.change.EntityProcessor;
+import nl.ulso.curator.extension.ExtensionScope;
 
 import java.util.*;
 
 /// Whenever a book is created, updated, or deleted, this processor ensures that an update event for
 /// every existing author in the system is published, so that the [BooksQuery] picks it up.
-@Singleton
+@ExtensionScope
 final class BookAuthorProcessor
     extends EntityProcessor<Book>
 {

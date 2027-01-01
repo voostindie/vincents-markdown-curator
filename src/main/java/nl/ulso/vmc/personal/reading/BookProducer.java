@@ -1,8 +1,8 @@
 package nl.ulso.vmc.personal.reading;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.EntityTransformer;
+import nl.ulso.curator.extension.ExtensionScope;
 import nl.ulso.curator.vault.*;
 import nl.ulso.date.LocalDates;
 
@@ -15,15 +15,16 @@ import java.util.regex.Pattern;
 import static java.lang.Integer.parseInt;
 import static java.util.regex.Pattern.compile;
 
-@Singleton
+@ExtensionScope
 final class BookProducer
     extends EntityTransformer<Document, Book>
 {
-    private static final String BOOK_FOLDER = "Books";
+    private final ReadingSettings settings;
 
     @Inject
-    BookProducer()
+    BookProducer(ReadingSettings settings)
     {
+        this.settings = settings;
     }
 
     @Override
@@ -43,9 +44,9 @@ final class BookProducer
     {
         if (!document.folder().isRoot()
             && document.folder().parent().isRoot()
-            && document.folder().name().contentEquals(BOOK_FOLDER))
+            && document.folder().name().contentEquals(settings.booksFolder()))
         {
-            var parser = new BookParser();
+            var parser = new BookParser(settings);
             document.accept(parser);
             return Optional.of(parser.book);
         }
@@ -56,7 +57,13 @@ final class BookProducer
         extends BreadthFirstVaultVisitor
     {
         private static final Pattern DATE_PATTERN = compile("\\[\\[(\\d{4}-\\d{2}-\\d{2})]]");
+        private final ReadingSettings settings;
         private MutableBook book;
+
+        private BookParser(ReadingSettings settings)
+        {
+            this.settings = settings;
+        }
 
         @Override
         public void visit(Document document)
@@ -74,15 +81,15 @@ final class BookProducer
                     {
                         return;
                     }
-                    if (section.title().startsWith("Author"))
+                    if (section.title().startsWith(settings.authorsSection()))
                     {
                         extractAuthors(textBlock);
                     }
-                    if (section.title().startsWith("Rating"))
+                    if (section.title().startsWith(settings.ratingSection()))
                     {
                         extractRating(textBlock);
                     }
-                    if (section.title().startsWith("Reading"))
+                    if (section.title().startsWith(settings.sessionsSection()))
                     {
                         extractSessions(textBlock);
                     }

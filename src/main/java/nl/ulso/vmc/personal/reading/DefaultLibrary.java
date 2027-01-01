@@ -1,7 +1,7 @@
 package nl.ulso.vmc.personal.reading;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
+import nl.ulso.curator.extension.ExtensionScope;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +10,7 @@ import static java.time.LocalDate.now;
 import static java.util.Collections.emptyList;
 import static java.util.Comparator.comparing;
 
-@Singleton
+@ExtensionScope
 final class DefaultLibrary
     implements Library
 {
