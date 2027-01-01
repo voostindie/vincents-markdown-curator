@@ -2,7 +2,11 @@ package nl.ulso.vmc.tweevv.volunteers;
 
 import jakarta.inject.Inject;
 import nl.ulso.curator.change.MapBasedEntityRepository;
+import nl.ulso.curator.extension.ExtensionScope;
 
+import java.util.stream.Stream;
+
+@ExtensionScope
 final class DefaultContactRepository
     extends MapBasedEntityRepository<String, Contact>
     implements ContactRepository
@@ -28,5 +32,11 @@ final class DefaultContactRepository
     protected String entityKeyFrom(Contact contact)
     {
         return contact.name();
+    }
+
+    @Override
+    public Stream<Contact> contacts()
+    {
+        return entities().stream();
     }
 }

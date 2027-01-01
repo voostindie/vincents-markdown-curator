@@ -7,22 +7,22 @@ import nl.ulso.curator.query.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.joining;
 import static nl.ulso.curator.query.QueryResult.table;
 import static nl.ulso.curator.query.QueryResult.unorderedList;
 
 final class GroupQuery
     implements Query
 {
-    private static final int JULY_SEASON_END = 7;
-    private final VolunteeringModel model;
+    private final ContactRepository contactRepository;
 
     @Inject
-    GroupQuery(VolunteeringModel model)
+    GroupQuery(ContactRepository contactRepository)
     {
-        this.model = model;
+        this.contactRepository = contactRepository;
     }
 
     @Override
@@ -50,22 +50,20 @@ final class GroupQuery
     @Override
     public boolean isImpactedBy(Changelog changelog, QueryDefinition definition)
     {
-        return changelog.changes().anyMatch(model.isContactDocument().or(model.isTeamDocument()));
+        return changelog.changesFor(Contact.class).findAny().isPresent();
     }
 
     @Override
     public QueryResult run(QueryDefinition definition)
     {
-        var seasonString = definition.configuration().string("season", currentSeason());
-        var group = definition.configuration().string("name", definition.document().name());
-        var format = definition.configuration().string("format", "list");
-        var table = model.volunteersFor(seasonString, group).entrySet().stream()
-            .map(entry -> Map.of("Vrijwilliger", entry.getKey().link(),
-                "Rol", entry.getValue().stream()
-                    .sorted(comparing(VolunteeringModel.ContactActivity::description))
-                    .map(VolunteeringModel.ContactActivity::shortDescription)
-                    .collect(Collectors.joining(", "))
-            ))
+        var configuration = definition.configuration();
+        var currentSeason = Season.forDate(LocalDate.now()).toString();
+        var seasonString = configuration.string("season", currentSeason);
+        var group = configuration.string("name", definition.document().name());
+        var format = configuration.string("format", "list");
+        var table = Season.fromString(seasonString).stream()
+            .flatMap(season -> contactRepository.contacts()
+                .flatMap(contact -> toRow(contact, season, group).stream()))
             .sorted(comparing(map -> map.get("Vrijwilliger")))
             .toList();
         if (format.contentEquals("table"))
@@ -75,14 +73,18 @@ final class GroupQuery
         return unorderedList(table.stream().map(map -> map.get("Vrijwilliger")).toList());
     }
 
-    private String currentSeason()
+    private Optional<Map<String, String>> toRow(Contact contact, Season season, String group)
     {
-        var date = LocalDate.now();
-        var year = date.getYear();
-        if (date.getMonth().getValue() <= JULY_SEASON_END)
+        var activities = contact.activitiesIn(season)
+            .filter(activity -> activity.name().equals(group))
+            .toList();
+        if (activities.isEmpty())
         {
-            year--;
+            return Optional.empty();
         }
-        return year + "-" + (year + 1);
+        return Optional.of(Map.of(
+            "Vrijwilliger", contact.link(),
+            "Rol", activities.stream().map(Activity::role).collect(joining(", "))
+        ));
     }
 }

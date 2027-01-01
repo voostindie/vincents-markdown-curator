@@ -6,21 +6,21 @@ import nl.ulso.curator.query.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.joining;
 import static nl.ulso.curator.query.QueryResult.error;
 import static nl.ulso.curator.query.QueryResult.table;
 
 final class VolunteersQuery
     implements Query
 {
-    private final VolunteeringModel model;
+    private final ContactRepository contactRepository;
 
     @Inject
-    VolunteersQuery(VolunteeringModel model)
+    VolunteersQuery(ContactRepository contactRepository)
     {
-        this.model = model;
+        this.contactRepository = contactRepository;
     }
 
     @Override
@@ -44,26 +44,26 @@ final class VolunteersQuery
     @Override
     public boolean isImpactedBy(Changelog changelog, QueryDefinition definition)
     {
-        return changelog.changes().anyMatch(model.isContactDocument());
+        return changelog.changesFor(Contact.class).findAny().isPresent();
     }
 
     @Override
     public QueryResult run(QueryDefinition definition)
     {
-        var season = definition.configuration().string("season", null);
-        if (season == null)
+        var seasonString = definition.configuration().string("season", null);
+        if (seasonString == null)
         {
             return error("Property 'season' is not specified");
         }
-        var list = model.volunteersFor(season).entrySet().stream()
-            .map(entry -> Map.of(
-                    "Vrijwilliger", entry.getKey().link(),
-                    "Taak", entry.getValue().stream()
-                        .sorted(comparing(VolunteeringModel.ContactActivity::description))
-                        .map(VolunteeringModel.ContactActivity::description)
-                        .collect(Collectors.joining(", "))
-                )
-            )
+        var list = Season.fromString(seasonString).stream()
+            .flatMap(season -> contactRepository.contacts()
+                .filter(contact -> contact.isActiveIn(season))
+                .map(contact -> Map.of(
+                    "Vrijwilliger", contact.link(),
+                    "Taak", contact.activitiesIn(season)
+                        .map(Activity::description)
+                        .collect(joining(", "))
+                )))
             .sorted(comparing(map -> map.get("Vrijwilliger")))
             .toList();
         return table(List.of("Vrijwilliger", "Taak"), list);

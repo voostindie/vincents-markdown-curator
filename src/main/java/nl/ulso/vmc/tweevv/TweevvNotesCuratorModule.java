@@ -8,7 +8,7 @@ import nl.ulso.curator.CuratorModule;
 import nl.ulso.curator.change.ChangeProcessor;
 import nl.ulso.curator.query.Query;
 import nl.ulso.vmc.tweevv.trainers.*;
-import nl.ulso.vmc.tweevv.volunteers.VolunteeringModule;
+import nl.ulso.vmc.tweevv.volunteers.VolunteersExtensionModule;
 
 import java.nio.file.Path;
 
@@ -18,7 +18,7 @@ import static nl.ulso.curator.VaultPaths.pathInUserHome;
 
 @Module(includes = {
     CuratorModule.class,
-    VolunteeringModule.class
+    VolunteersExtensionModule.class
 })
 abstract class TweevvNotesCuratorModule
 {

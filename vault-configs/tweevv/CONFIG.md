@@ -23,6 +23,9 @@ extensions:
       - 🏐 Diversen
       - 💶 Declaraties
       - ✉️ Eerstvolgende nieuwsbrief
+  volunteers:
+    contacts-folder: Contacten
+    activities-section: Taken
 ```
 
 Extensies die de curator voor deze vault laadt. De `configuration` query toont hun status:
