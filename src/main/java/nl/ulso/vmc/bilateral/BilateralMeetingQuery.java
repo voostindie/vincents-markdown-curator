@@ -21,26 +21,23 @@ import static nl.ulso.vmc.bilateral.BilateralMeetingRepository.FALLBACK_NEVER;
 final class BilateralMeetingQuery
     implements Query
 {
-    private static final String DUE_PREFIX = "<span style=\"color:orange\">";
-    private static final String DUE_POSTFIX = "</span>";
-    private static final String OVERDUE_PREFIX = "<span style=\"color:red\">**";
-    private static final String OVERDUE_POSTFIX = "**</span>";
-    private static final String COLUMN_DATE = "Date";
-    private static final String COLUMN_COUNTERPART = "Name";
-    private static final String COLUMN_WHEN = "When";
-    private static final String COLUMN_RECURRENCE = "Recurrence";
-
     private final BilateralMeetingRepository bilateralMeetingRepository;
     private final NewDayAlarm newDayAlarm;
+    private final BilateralMeetingMessages messages;
+    private final int duePeriodInDays;
 
     @Inject
     BilateralMeetingQuery(
         BilateralMeetingRepository bilateralMeetingRepository,
-        NewDayAlarm newDayAlarm
+        NewDayAlarm newDayAlarm,
+        BilateralMeetingMessages messages,
+        BilateralMeetingSettings settings
     )
     {
         this.bilateralMeetingRepository = bilateralMeetingRepository;
         this.newDayAlarm = newDayAlarm;
+        this.messages = messages;
+        this.duePeriodInDays = settings.duePeriodInDays();
     }
 
     @Override
@@ -52,7 +49,7 @@ final class BilateralMeetingQuery
     @Override
     public String description()
     {
-        return "Outputs a table of all tracked bilateral meetings, ordered on date, newest first.";
+        return "Outputs a table of all tracked bilateral meetings, ordered on date, oldest first.";
     }
 
     @Override
@@ -72,113 +69,92 @@ final class BilateralMeetingQuery
     public QueryResult run(QueryDefinition definition)
     {
         var meetings = bilateralMeetingRepository.resolveBilateralMeetings();
+        var dateColumn = messages.date();
+        var nameColumn = messages.name();
+        var statusColumn = messages.status();
+        var whenColumn = messages.when();
+        var recurrenceColumn = messages.recurrence();
         var table = new ArrayList<Map<String, String>>(meetings.size());
         meetings.forEach((counterpart, date) ->
             table.add(Map.of(
-                COLUMN_DATE, date.equals(FALLBACK_NEVER) ? "N/A" : "[[" + date + "]]",
-                COLUMN_COUNTERPART, counterpart.link(),
-                COLUMN_WHEN, computeTimeAgo(date, counterpart.recurrenceInDays()),
-                COLUMN_RECURRENCE, computeRecurrence(counterpart.recurrenceInDays())
+                dateColumn, date.equals(FALLBACK_NEVER) ? messages.never() : "[[" + date + "]]",
+                nameColumn, counterpart.link(),
+                statusColumn, computeStatus(date, counterpart.recurrenceInDays()),
+                whenColumn, computeTimeAgo(date),
+                recurrenceColumn, computeRecurrence(counterpart.recurrenceInDays())
             )));
         return table.isEmpty()
                ? empty()
                : table(
-                   List.of(COLUMN_DATE, COLUMN_COUNTERPART, COLUMN_WHEN, COLUMN_RECURRENCE), table);
+                   List.of(
+                       dateColumn,
+                       nameColumn,
+                       statusColumn,
+                       whenColumn,
+                       recurrenceColumn
+                   ), table);
     }
 
-    private String computeTimeAgo(LocalDate date, int recurrenceInDays)
+    /// A meeting is overdue if there has not been one yet, or once the recurrence of the last one
+    /// has passed. It is due in the configured period before that. In all other cases, all is okay.
+    private String computeStatus(LocalDate date, int recurrenceInDays)
     {
         if (date.equals(FALLBACK_NEVER))
         {
-            return "N/A";
+            return messages.statusOverdue();
+        }
+        var today = LocalDate.now(systemDefault());
+        if (!date.isBefore(today))
+        {
+            return messages.statusOk();
+        }
+        var days = DAYS.between(date, today);
+        if (days > recurrenceInDays)
+        {
+            return messages.statusOverdue();
+        }
+        return recurrenceInDays - days < duePeriodInDays
+               ? messages.statusDue()
+               : messages.statusOk();
+    }
+
+    private String computeTimeAgo(LocalDate date)
+    {
+        if (date.equals(FALLBACK_NEVER))
+        {
+            return messages.never();
         }
         var today = LocalDate.now(systemDefault());
         if (date.isEqual(today))
         {
-            return "Today";
+            return messages.today();
         }
         if (date.isAfter(today))
         {
             var days = DAYS.between(today, date);
             if (days == 1)
             {
-                return "Tomorrow";
+                return messages.tomorrow();
             }
             else
             {
-                return "In " + days + " days";
+                return messages.inDays(days);
             }
         }
-        var builder = new StringBuilder();
         var days = DAYS.between(date, today);
-        if (days > recurrenceInDays)
+        if (days == 1)
         {
-            builder.append(OVERDUE_PREFIX);
-        }
-        else if (recurrenceInDays - days < 7)
-        {
-            builder.append(DUE_PREFIX);
+            return messages.yesterday();
         }
         if (days < 7)
         {
-            if (days == 1)
-            {
-                builder.append("Yesterday");
-            }
-            else
-            {
-                builder.append(days).append(" days ago");
-            }
+            return messages.daysAgo(days);
         }
-        else
-        {
-            var weeks = WEEKS.between(date, today);
-            var multiplier = weeks == 1 ? "" : "s";
-            builder.append(weeks).append(" week").append(multiplier).append(" ago");
-        }
-        if (days > recurrenceInDays)
-        {
-            builder.append(OVERDUE_POSTFIX);
-        }
-        else if (recurrenceInDays - days < 7)
-        {
-            builder.append(DUE_POSTFIX);
-        }
-        return builder.toString();
+        return messages.weeksAgo(WEEKS.between(date, today));
     }
 
     private String computeRecurrence(int recurrenceInDays)
     {
-        int weeks = recurrenceInDays / 7;
-        int days = recurrenceInDays % 7;
-        var builder = new StringBuilder();
-        builder.append("Every ");
-        if (weeks > 0)
-        {
-            if (weeks == 1)
-            {
-                builder.append("week");
-            }
-            else
-            {
-                builder.append(weeks).append(" weeks");
-            }
-        }
-        if (weeks > 0 && days > 0)
-        {
-            builder.append(", ");
-        }
-        if (days > 0)
-        {
-            if (days == 1)
-            {
-                builder.append("day");
-            }
-            else
-            {
-                builder.append(days).append(" days");
-            }
-        }
-        return builder.toString();
+        return messages.every(recurrenceInDays / 7, recurrenceInDays % 7);
     }
 }

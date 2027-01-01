@@ -17,11 +17,13 @@ class DepartmentsQuery
     implements Query
 {
     private final Directory directory;
+    private final DirectoryMessages messages;
 
     @Inject
-    public DepartmentsQuery(Directory directory)
+    public DepartmentsQuery(Directory directory, DirectoryMessages messages)
     {
         this.directory = directory;
+        this.messages = messages;
     }
 
     @Override
@@ -96,13 +98,14 @@ class DepartmentsQuery
                     }
                     case "table" ->
                     {
+                        var departmentColumn = messages.department();
                         var roles = definition.configuration().listOfStrings("roles");
                         var rows = directory.departmentsFor(parent)
                             .sorted(comparing(unit -> unit.document().sortableTitle()))
                             .map(unit ->
                             {
                                 Map<String, String> row = new HashMap<>();
-                                row.put("Department", unit.document().link());
+                                row.put(departmentColumn, unit.document().link());
                                 for (String role : roles)
                                 {
                                     row.put(role,
@@ -119,7 +122,7 @@ class DepartmentsQuery
                             .toList();
 
                         var columns = new ArrayList<String>(roles.size() + 1);
-                        columns.add("Department");
+                        columns.add(departmentColumn);
                         columns.addAll(roles);
                         return table(columns, rows);
                     }

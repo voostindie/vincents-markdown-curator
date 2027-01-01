@@ -7,6 +7,7 @@ import nl.ulso.curator.extension.ExtensionContext;
 import nl.ulso.dictionary.Dictionary;
 
 import java.util.Map;
+import java.util.Set;
 
 /// Creates the directory extension from its configuration. All settings are optional:
 ///
@@ -49,6 +50,12 @@ final class DirectoryExtensionFactory
             THIRD_PARTIES_FOLDER, "Folder with third parties; defaults to `3rd Parties`.",
             CONTACTS_SECTION, "Section in documents that lists contacts; defaults to `Contacts`."
         );
+    }
+
+    @Override
+    public Set<Class<?>> provides()
+    {
+        return Set.of(Directory.class);
     }
 
     @Override

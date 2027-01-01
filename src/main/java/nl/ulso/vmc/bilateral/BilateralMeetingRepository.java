@@ -5,8 +5,6 @@ import java.util.Map;
 
 public interface BilateralMeetingRepository
 {
-    String BILATERAL_PREFIX = "- 1-on-1 ";
-
     LocalDate FALLBACK_NEVER =
         LocalDate.of(1976, 11, 30);
 

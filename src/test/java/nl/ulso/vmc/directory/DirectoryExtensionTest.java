@@ -272,6 +272,21 @@ class DirectoryExtensionTest
     }
 
     @Test
+    void outputIsInConfiguredLanguage()
+        throws IOException
+    {
+        writeOrganization();
+        write("CONFIG.md", "```yaml\nlocale: nl\nextensions:\n  directory:\n```\n");
+        start();
+        assertThat(rows(run("roles", "Alice"))).containsExactly(
+            "| Organisatieonderdeel | Rol |",
+            "| [[Team A]] | Lead |");
+        var output = run("subteams", "Department",
+            Map.of("style", "table", "roles", List.of("Lead")));
+        assertThat(rows(output)).contains("| Afdeling | Lead |");
+    }
+
+    @Test
     void subteamsQueryLeavesOutContactsWithoutDocument()
         throws IOException
     {

@@ -9,7 +9,7 @@ import nl.ulso.curator.extension.ExtensionFactory;
 
 /// Makes bilateral meetings available as an extension named `bilateral`. Include this module in a
 /// curator module, and enable the extension in the configuration document, together with the
-/// `journal` extension it requires.
+/// `journal` and `directory` extensions it requires.
 ///
 /// The extension needs the [nl.ulso.curator.addon.newday.NewDayAlarm] from the curator; this
 /// module includes the [NewDayModule] for that reason.

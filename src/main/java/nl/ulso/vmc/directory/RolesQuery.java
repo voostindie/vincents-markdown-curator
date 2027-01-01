@@ -13,11 +13,13 @@ class RolesQuery
     implements Query
 {
     private final Directory directory;
+    private final DirectoryMessages messages;
 
     @Inject
-    public RolesQuery(Directory directory)
+    public RolesQuery(Directory directory, DirectoryMessages messages)
     {
         this.directory = directory;
+        this.messages = messages;
     }
 
     @Override
@@ -53,14 +55,16 @@ class RolesQuery
     {
         return resolveContact(definition).map(contact ->
         {
+            var unitColumn = messages.organizationalUnit();
+            var roleColumn = messages.role();
             var roles = directory.allRolesFor(contact)
                 .sorted(comparing(role -> role.organizationalUnit().document().sortableTitle()))
                 .map(role -> Map.of(
-                    "Organizational Unit", role.organizationalUnit().document().link(),
-                    "Role", role.description()
+                    unitColumn, role.organizationalUnit().document().link(),
+                    roleColumn, role.description()
                 ))
                 .toList();
-            return table(List.of("Organizational Unit", "Role"), roles);
+            return table(List.of(unitColumn, roleColumn), roles);
 
         }).orElseGet(() ->
             QueryResult.error("Not a valid contact configured.")

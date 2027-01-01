@@ -1,0 +1,10 @@
+{
+  "resources": [
+    {
+      "bundle": "BilateralMeetingMessages"
+    },
+    {
+      "bundle": "DirectoryMessages"
+    }
+  ]
+}

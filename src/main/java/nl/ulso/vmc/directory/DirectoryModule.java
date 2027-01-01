@@ -7,9 +7,12 @@ import dagger.multibindings.IntoSet;
 import nl.ulso.curator.change.ChangeProcessor;
 import nl.ulso.curator.extension.ExtensionBinding;
 import nl.ulso.curator.extension.ExtensionScope;
+import nl.ulso.curator.extension.ServiceRegistration;
 import nl.ulso.curator.query.Query;
 import nl.ulso.curator.statistics.MeasurementTracker;
 import nl.ulso.dictionary.Dictionary;
+
+import static nl.ulso.curator.extension.ServiceRegistration.service;
 
 /// Bindings of the directory extension; see [DirectoryExtension].
 ///
@@ -23,6 +26,17 @@ abstract class DirectoryModule
     static DirectorySettings provideDirectorySettings(Dictionary configuration)
     {
         return DirectorySettings.from(configuration);
+    }
+
+    @Binds
+    abstract DirectoryMessages bindDirectoryMessages(ResourceBundleDirectoryMessages messages);
+
+    @Provides
+    @IntoSet
+    @ExtensionBinding
+    static ServiceRegistration publishDirectory(Directory directory)
+    {
+        return service(Directory.class, directory);
     }
 
     @Binds

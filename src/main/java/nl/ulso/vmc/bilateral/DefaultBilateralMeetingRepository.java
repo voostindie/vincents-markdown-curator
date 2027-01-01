@@ -19,22 +19,30 @@ import static nl.ulso.vmc.bilateral.BilateralRegistryUpdate.BILATERAL_REGISTRY_U
 
 /// Keeps track of bilateral meetings in the journal for all counterparts.
 ///
-/// A bilateral meeting is recognized if a line in the daily starts with [#BILATERAL_PREFIX] and
-/// that same line links to a counterpart.
+/// A bilateral meeting is recognized if a line in the daily is a top-level list item that starts
+/// with the configured prefix, and that same line links to a counterpart.
 @ExtensionScope
 final class DefaultBilateralMeetingRepository
     extends ChangeProcessorTemplate
     implements BilateralMeetingRepository
 {
+    /// Marks an item in the outline of the journal; not part of the configurable prefix.
+    private static final String LIST_ITEM_MARKER = "- ";
+
     private final CounterpartRepository counterpartRepository;
     private final Journal journal;
+    private final String linePrefix;
     private final Map<String, SortedSet<LocalDate>> meetings;
 
     @Inject
-    DefaultBilateralMeetingRepository(CounterpartRepository counterpartRepository, Journal journal)
+    DefaultBilateralMeetingRepository(
+        CounterpartRepository counterpartRepository,
+        Journal journal,
+        BilateralMeetingSettings settings)
     {
         this.counterpartRepository = counterpartRepository;
         this.journal = journal;
+        this.linePrefix = LIST_ITEM_MARKER + settings.meetingPrefix() + " ";
         this.meetings = new HashMap<>();
     }
 
@@ -102,14 +110,14 @@ final class DefaultBilateralMeetingRepository
     private void counterpartCreated(Change<?> change, ChangeCollector collector)
     {
         var counterpart = change.as(Counterpart.class).value();
-        var documentName = counterpart.document().name();
-        meetings.put(documentName, new TreeSet<>());
-        meetings.get(documentName).add(FALLBACK_NEVER);
-        journal.dailiesFor(documentName).forEach(daily ->
+        var name = counterpart.name();
+        meetings.put(name, new TreeSet<>());
+        meetings.get(name).add(FALLBACK_NEVER);
+        journal.dailiesFor(name).forEach(daily ->
         {
             if (hasBilateralMeetingWith(counterpart, daily))
             {
-                meetings.get(documentName).add(daily.date());
+                meetings.get(name).add(daily.date());
             }
         });
         collector.add(BILATERAL_REGISTRY_UPDATE);
@@ -122,7 +130,7 @@ final class DefaultBilateralMeetingRepository
 
     private void counterpartDeleted(Change<?> change, ChangeCollector collector)
     {
-        meetings.remove(change.as(Counterpart.class).value().document().name());
+        meetings.remove(change.as(Counterpart.class).value().name());
         collector.add(BILATERAL_REGISTRY_UPDATE);
     }
 
@@ -156,7 +164,7 @@ final class DefaultBilateralMeetingRepository
     {
         return daily.refersTo(counterpart.name())
                && daily.linesFor(counterpart.name()).stream()
-                   .anyMatch(line -> line.startsWith(BILATERAL_PREFIX));
+                   .anyMatch(line -> line.startsWith(linePrefix));
     }
 
     @Override

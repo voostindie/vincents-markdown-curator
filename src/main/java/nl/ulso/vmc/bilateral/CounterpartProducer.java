@@ -3,25 +3,33 @@ package nl.ulso.vmc.bilateral;
 import jakarta.inject.Inject;
 import nl.ulso.curator.extension.ExtensionScope;
 import nl.ulso.curator.change.EntityTransformer;
-import nl.ulso.curator.vault.Document;
+import nl.ulso.vmc.directory.Contact;
 
 import java.util.Optional;
 
-import static nl.ulso.vmc.bilateral.Counterpart.isCounterpart;
-
+/// Creates counterparts from contacts in the directory.
+///
+/// A contact is a counterpart if its document has the configured property. If the value of that
+/// property is an integer, it is the recurrence of the meeting in days. Otherwise the configured
+/// default recurrence applies.
 @ExtensionScope
 final class CounterpartProducer
-    extends EntityTransformer<Document, Counterpart>
+    extends EntityTransformer<Contact, Counterpart>
 {
+    private final String counterpartProperty;
+    private final int defaultRecurrenceInDays;
+
     @Inject
-    CounterpartProducer()
+    CounterpartProducer(BilateralMeetingSettings settings)
     {
+        this.counterpartProperty = settings.counterpartProperty();
+        this.defaultRecurrenceInDays = settings.defaultRecurrenceInDays();
     }
 
     @Override
-    protected Class<Document> sourceClass()
+    protected Class<Contact> sourceClass()
     {
-        return Document.class;
+        return Contact.class;
     }
 
     @Override
@@ -31,12 +39,14 @@ final class CounterpartProducer
     }
 
     @Override
-    protected Optional<Counterpart> transform(Document document)
+    protected Optional<Counterpart> transform(Contact contact)
     {
-        if (isCounterpart(document))
+        var frontMatter = contact.document().frontMatter();
+        if (!frontMatter.hasProperty(counterpartProperty))
         {
-            return Optional.of(new Counterpart(document));
+            return Optional.empty();
         }
-        return Optional.empty();
+        var recurrenceInDays = frontMatter.integer(counterpartProperty, defaultRecurrenceInDays);
+        return Optional.of(new Counterpart(contact, recurrenceInDays));
     }
 }
