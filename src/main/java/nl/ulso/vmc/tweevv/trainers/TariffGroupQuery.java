@@ -1,7 +1,6 @@
 package nl.ulso.vmc.tweevv.trainers;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.query.*;
 
 import java.util.List;
@@ -15,8 +14,7 @@ import static nl.ulso.curator.query.QueryResult.table;
 
 /// Generates a table of all tariff groups in a season, including the training groups that qualify
 /// for it.
-@Singleton
-public class TariffGroupQuery
+final class TariffGroupQuery
     extends SeasonQueryTemplate
 {
     private static final String TARIFF_GROUP_COLUMN = "Tariefgroep";
@@ -24,9 +22,9 @@ public class TariffGroupQuery
     private static final String TRAINING_GROUP_COLUMN = "Trainingsgroepen";
 
     @Inject
-    TariffGroupQuery(TrainerModel trainerModel)
+    TariffGroupQuery(TrainerDataRepository repository)
     {
-        super(trainerModel);
+        super(repository);
     }
 
     @Override

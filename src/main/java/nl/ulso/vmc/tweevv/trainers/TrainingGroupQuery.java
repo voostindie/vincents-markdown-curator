@@ -1,7 +1,6 @@
 package nl.ulso.vmc.tweevv.trainers;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.query.*;
 
 import java.util.List;
@@ -13,9 +12,8 @@ import static nl.ulso.curator.query.QueryResult.Alignment.LEFT;
 import static nl.ulso.curator.query.QueryResult.Alignment.RIGHT;
 import static nl.ulso.curator.query.QueryResult.table;
 
-/// Generates a table of all traing groups in a season, including their trainers.
-@Singleton
-public final class TrainingGroupQuery
+/// Generates a table of all training groups in a season, including their trainers.
+final class TrainingGroupQuery
     extends SeasonQueryTemplate
 {
     private static final String TRAINING_GROUP_COLUMN = "Trainingsgroep";
@@ -24,9 +22,9 @@ public final class TrainingGroupQuery
     private static final String TRAINER_COLUMN = "Trainer(s)";
 
     @Inject
-    TrainingGroupQuery(TrainerModel trainerModel)
+    TrainingGroupQuery(TrainerDataRepository repository)
     {
-        super(trainerModel);
+        super(repository);
     }
 
     @Override

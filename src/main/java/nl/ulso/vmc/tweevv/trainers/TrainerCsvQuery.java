@@ -2,7 +2,6 @@ package nl.ulso.vmc.tweevv.trainers;
 
 import de.siegmar.fastcsv.writer.CsvWriter;
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.query.*;
 
 import java.io.IOException;
@@ -27,8 +26,7 @@ import static nl.ulso.curator.query.QueryResult.string;
 /// should only be overwritten if the contents changed. How do we know? Within Markdown content,
 /// this is exactly what the curator takes care of. And copy-pasting the CSV to a separate file, or
 /// into Numbers or Excel, is easy enough as it is.
-@Singleton
-public class TrainerCsvQuery
+final class TrainerCsvQuery
     extends SeasonQueryTemplate
 {
     private static final String TRAINER_COLUMN = "Trainer";
@@ -43,9 +41,9 @@ public class TrainerCsvQuery
     private static final String COMPENSATION_COLUMN = "Vergoeding";
 
     @Inject
-    TrainerCsvQuery(TrainerModel trainerModel)
+    TrainerCsvQuery(TrainerDataRepository repository)
     {
-        super(trainerModel);
+        super(repository);
     }
 
     @Override
@@ -77,16 +75,14 @@ public class TrainerCsvQuery
             season.trainers().sorted(comparing(Trainer::name)).forEach(trainer ->
                 csvWriter.writeRecord(
                     trainer.name(),
-                    trainer.email().orElse(null),
-                    trainer.residency().orElse(null),
-                    trainer.iban().orElse(null),
-                    trainer.certificateOfConductDate().map(LocalDate::toString)
-                        .orElse(null),
-                    Boolean.toString(trainer.isUnder16()),
-                    Boolean.toString(trainer.isCoach()),
+                    trainer.personalData().email().orElse(null),
+                    trainer.personalData().residency().orElse(null),
+                    trainer.personalData().iban().orElse(null),
+                    trainer.personalData().certificateOfConductDate()
+                        .map(LocalDate::toString).orElse(null),
+                    Boolean.toString(trainer.personalData().isUnder16()),
+                    Boolean.toString(trainer.personalData().isCoach()),
                     trainer.assignments()
-                        .sorted(comparing(
-                            assignment -> assignment.trainingGroup().name()))
                         .map(assignment -> {
                             var factor = assignment.factor();
                             if (factor.doubleValue() == 1.0)

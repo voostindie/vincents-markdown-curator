@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 ///
 /// @param document Document representing the tariff group.
 /// @param tariff   The tariff that applies to this group in a specific season.
-public record TariffGroup(Document document, BigDecimal tariff)
+record TariffGroup(Document document, BigDecimal tariff)
 {
     String name()
     {

@@ -1,7 +1,6 @@
 package nl.ulso.vmc.tweevv.trainers;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.query.*;
 
 import java.util.List;
@@ -18,8 +17,7 @@ import static nl.ulso.curator.query.QueryResult.table;
 ///
 /// This table is really meant for display purposes, as a quick lookup, For a query that generates
 /// detailed information per trainer, see the [TrainerCsvQuery].
-@Singleton
-public class TrainerQuery
+final class TrainerQuery
     extends SeasonQueryTemplate
 {
     private static final String TRAINER_COLUMN = "Trainer";
@@ -28,9 +26,9 @@ public class TrainerQuery
     private static final String COMPENSATION_COLUMN = "Vergoeding";
 
     @Inject
-    TrainerQuery(TrainerModel trainerModel)
+    TrainerQuery(TrainerDataRepository repository)
     {
-        super(trainerModel);
+        super(repository);
     }
 
     @Override
@@ -56,7 +54,6 @@ public class TrainerQuery
                 .map(trainer -> Map.of(
                     TRAINER_COLUMN, trainer.link(),
                     TEAM_COLUMN, trainer.assignments()
-                        .sorted(comparing(assignment -> assignment.trainingGroup().name()))
                         .map(assignment ->
                         {
                             var factor = assignment.factor();

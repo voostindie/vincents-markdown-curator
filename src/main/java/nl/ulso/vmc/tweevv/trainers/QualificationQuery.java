@@ -1,7 +1,6 @@
 package nl.ulso.vmc.tweevv.trainers;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.query.*;
 
 import java.util.List;
@@ -14,8 +13,7 @@ import static nl.ulso.curator.query.QueryResult.Alignment.RIGHT;
 import static nl.ulso.curator.query.QueryResult.table;
 
 /// Generates a table of all qualifications in a season, including the trainers who qualify for it.
-@Singleton
-public class QualificationQuery
+final class QualificationQuery
     extends SeasonQueryTemplate
 {
     private static final String QUALIFICATION_COLUMN = "Kwalificatie";
@@ -23,9 +21,9 @@ public class QualificationQuery
     private static final String TRAINER_COLUMN = "Trainer(s)";
 
     @Inject
-    QualificationQuery(TrainerModel trainerModel)
+    QualificationQuery(TrainerDataRepository repository)
     {
-        super(trainerModel);
+        super(repository);
     }
 
     @Override
@@ -41,7 +39,7 @@ public class QualificationQuery
     }
 
     @Override
-    public QueryResult runFor(Season season, QueryDefinition definition)
+    protected QueryResult runFor(Season season, QueryDefinition definition)
     {
         return table(
             List.of(QUALIFICATION_COLUMN, ALLOWANCE_COLUMN, TRAINER_COLUMN),

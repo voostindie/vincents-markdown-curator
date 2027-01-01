@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 ///
 /// @param document  Document representing the qualification.
 /// @param allowance The allowance, in Euros, for the qualification in the active season.
-public record Qualification(Document document, BigDecimal allowance)
+record Qualification(Document document, BigDecimal allowance)
 {
     String name()
     {

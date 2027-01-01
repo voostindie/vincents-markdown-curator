@@ -26,6 +26,18 @@ extensions:
   volunteers:
     contacts-folder: Contacten
     activities-section: Taken
+  trainers:
+    compensations-folder: Trainersvergoedingen
+    seasons-folder: Seizoenen
+    tariff-groups-folder: Tariefgroepen
+    training-groups-folder: Trainingsgroepen
+    qualifications-folder: Kwalificatietoeslagen
+    contacts-folder: Contacten
+    tariffs-section: Tarieven
+    practices-section: Trainingen
+    activities-section: Taken
+    qualifications-section: Kwalificaties
+    personal-data-section: Persoonsgegevens
 ```
 
 Extensies die de curator voor deze vault laadt. De `configuration` query toont hun status:

@@ -2,13 +2,11 @@ package nl.ulso.vmc.tweevv.trainers;
 
 import nl.ulso.curator.change.Changelog;
 import nl.ulso.curator.query.*;
-import nl.ulso.curator.vault.Document;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.*;
 
-import static nl.ulso.curator.change.Change.isPayloadType;
 import static nl.ulso.curator.query.QueryResult.error;
 
 /// Base class for queries that act on a specific season; the season is pre-selected, either pulled
@@ -20,11 +18,11 @@ abstract class SeasonQueryTemplate
     private static final String LANGUAGE = "NL";
     private static final String CURRENCY = "EUR";
 
-    private final TrainerModel trainerModel;
+    private final TrainerDataRepository repository;
 
-    protected SeasonQueryTemplate(TrainerModel model)
+    protected SeasonQueryTemplate(TrainerDataRepository repository)
     {
-        trainerModel = model;
+        this.repository = repository;
     }
 
     @Override
@@ -36,20 +34,16 @@ abstract class SeasonQueryTemplate
     @Override
     public boolean isImpactedBy(Changelog changelog, QueryDefinition definition)
     {
-        return changelog.changes().anyMatch(
-            isPayloadType(Document.class).and(trainerModel.isFolderInScope()));
+        return changelog.changesFor(TrainerData.class).findAny().isPresent();
     }
 
     @Override
     public final QueryResult run(QueryDefinition definition)
     {
         var seasonName = definition.configuration().string("season", definition.document().name());
-        var season = trainerModel.season(seasonName);
-        if (season == null)
-        {
-            return error("No season found for '" + seasonName + "'");
-        }
-        return runFor(season, definition);
+        return repository.season(seasonName)
+            .map(season -> runFor(season, definition))
+            .orElseGet(() -> error("No season found for '" + seasonName + "'"));
     }
 
     protected abstract QueryResult runFor(Season season, QueryDefinition definition);
