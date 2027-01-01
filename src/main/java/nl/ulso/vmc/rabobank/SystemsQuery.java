@@ -46,7 +46,7 @@ class SystemsQuery
     {
         return changelog.changes().anyMatch(isPayloadType(Document.class)
             .and(change ->
-                change.as(Document.class).value().folder().name().equals("Systems"))
+                change.as(Document.class).value().isInPath("Systems"))
         );
     }
 
