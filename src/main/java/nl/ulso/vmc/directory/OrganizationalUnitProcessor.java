@@ -96,7 +96,7 @@ abstract class OrganizationalUnitProcessor<E>
         /// The parent department is the first link in the first text block of the document..
         private Optional<String> resolveParentDepartmentName(Document document)
         {
-            if (document.fragments().size() > 2 &&
+            if (document.fragments().size() > 1 &&
                 document.fragments().get(1) instanceof TextBlock textBlock)
             {
                 return textBlock.findInternalLinks().stream()

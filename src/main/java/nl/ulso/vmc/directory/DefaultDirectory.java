@@ -81,7 +81,8 @@ final class DefaultDirectory
                 (change, _) -> {
                     var unit = change.as(OrganizationalUnit.class).oldValue();
                     LOGGER.trace("Deleted organizational unit: '{}'.", unit);
-                    units.remove(unit.name());
+                    units.computeIfPresent(unit.name(), (_, current) ->
+                        isSameSource(current, unit) ? null : current);
                 }
             ),
             newChangeHandler(
@@ -89,6 +90,8 @@ final class DefaultDirectory
                 (change, _) -> {
                     var role = change.as(Role.class).newValue();
                     LOGGER.trace("New role: '{}'.", role);
+                    // Replace an equal role, so that it refers to the latest unit.
+                    roles.remove(role);
                     roles.add(role);
                 }
             ),
@@ -102,10 +105,19 @@ final class DefaultDirectory
                 (change, _) -> {
                     var role = change.as(Role.class).oldValue();
                     LOGGER.trace("Deleted role: '{}'.", role);
-                    roles.remove(role);
+                    roles.removeIf(current -> current.equals(role) && isSameSource(
+                        current.organizationalUnit(), role.organizationalUnit()));
                 }
             )
         );
+    }
+
+    /// Units are equal if their names are. When a document moves between the folders for teams and
+    /// third parties, the new unit can be created before the old one is deleted. That deletion must
+    /// not remove the new unit and its roles.
+    private static boolean isSameSource(OrganizationalUnit unit1, OrganizationalUnit unit2)
+    {
+        return unit1.document().folder().equals(unit2.document().folder());
     }
 
     @Override
