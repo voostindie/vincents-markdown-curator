@@ -27,6 +27,9 @@ extensions:
     authors-section: Author
     rating-section: Rating
     sessions-section: Reading
+  writing:
+    articles-folder: Articles
+    changelog-section: Changelog
 ```
 
 Extensions loaded by the curator for this vault. Use the `configuration` query to see their status:

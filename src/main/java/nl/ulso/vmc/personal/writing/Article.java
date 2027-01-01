@@ -35,21 +35,11 @@ public record Article(String title, Optional<LocalDate> date)
         return Objects.hashCode(title);
     }
 
+    /// Orders articles by date; articles without a date come before all others.
     @Override
     public int compareTo(Article o)
     {
-        if (date.isPresent() && o.date.isPresent())
-        {
-            return date.get().compareTo(o.date.get());
-        }
-        else if (date.isPresent())
-        {
-            return 1;
-        }
-        else
-        {
-            return -1;
-        }
+        return date.orElse(LocalDate.MIN).compareTo(o.date.orElse(LocalDate.MIN));
     }
 
     @Override

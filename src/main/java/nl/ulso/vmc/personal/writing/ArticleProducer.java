@@ -1,8 +1,8 @@
 package nl.ulso.vmc.personal.writing;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.EntityTransformer;
+import nl.ulso.curator.extension.ExtensionScope;
 import nl.ulso.curator.vault.*;
 import nl.ulso.date.LocalDates;
 
@@ -15,18 +15,19 @@ import java.util.regex.Pattern;
 import static java.util.Comparator.naturalOrder;
 import static java.util.regex.Pattern.compile;
 
-@Singleton
+@ExtensionScope
 final class ArticleProducer
     extends EntityTransformer<Document, Article>
 {
-    private static final String ARTICLES_FOLDER = "Articles";
-    private static final String CHANGELOG_SECTION = "Changelog";
     private static final Pattern CHANGELOG_ENTRY_PATTERN =
         compile("^- \\[\\[(\\d{4}-\\d{2}-\\d{2})]]: .*$");
 
+    private final WritingSettings settings;
+
     @Inject
-    ArticleProducer()
+    ArticleProducer(WritingSettings settings)
     {
+        this.settings = settings;
     }
 
     @Override
@@ -44,11 +45,11 @@ final class ArticleProducer
     @Override
     protected Optional<Article> transform(Document document)
     {
-        if (!document.isInPath(ARTICLES_FOLDER))
+        if (!document.isInPath(settings.articlesFolder()))
         {
             return Optional.empty();
         }
-        var dateFinder = new DateFinder();
+        var dateFinder = new DateFinder(settings.changelogSection());
         document.accept(dateFinder);
         return Optional.of(new Article(document.title(), dateFinder.date));
     }
@@ -56,14 +57,20 @@ final class ArticleProducer
     private static class DateFinder
         extends BreadthFirstVaultVisitor
     {
+        private final String changelogSection;
         @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-        private Optional<LocalDate> date;
+        private Optional<LocalDate> date = Optional.empty();
+
+        private DateFinder(String changelogSection)
+        {
+            this.changelogSection = changelogSection;
+        }
 
         @Override
         public void visit(Section section)
         {
             if (section.level() == 2
-                && section.sortableTitle().contentEquals(CHANGELOG_SECTION)
+                && section.sortableTitle().contentEquals(changelogSection)
                 && !section.fragments().isEmpty()
                 && section.fragments().getFirst() instanceof TextBlock textBlock)
             {

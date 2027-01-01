@@ -8,7 +8,7 @@ import nl.ulso.curator.CuratorModule;
 import nl.ulso.curator.query.Query;
 import nl.ulso.vmc.personal.gaming.GamingExtensionModule;
 import nl.ulso.vmc.personal.reading.ReadingExtensionModule;
-import nl.ulso.vmc.personal.writing.WritingModule;
+import nl.ulso.vmc.personal.writing.WritingExtensionModule;
 
 import java.nio.file.Path;
 
@@ -18,7 +18,7 @@ import static nl.ulso.curator.VaultPaths.pathInUserHome;
 
 @Module(includes = {
     CuratorModule.class,
-    WritingModule.class,
+    WritingExtensionModule.class,
     ReadingExtensionModule.class,
     GamingExtensionModule.class
 })

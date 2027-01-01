@@ -1,12 +1,12 @@
 package nl.ulso.vmc.personal.writing;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import nl.ulso.curator.change.SetBasedEntityRepository;
+import nl.ulso.curator.extension.ExtensionScope;
 
 import java.util.stream.Stream;
 
-@Singleton
+@ExtensionScope
 final class DefaultArticleRepository
     extends SetBasedEntityRepository<Article>
     implements ArticleRepository
